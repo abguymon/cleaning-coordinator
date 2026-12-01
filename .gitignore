@@ -1,0 +1,15 @@
+# Local configuration & environments
+.claude/
+.local/
+.venv/
+__pycache__/
+*.pyc
+config.json
+
+# Sensitive directory, outreach, and personal data (PII)
+directory.csv
+ward_directory.csv
+cleaning_tracker.csv
+cleaning_history.csv
+cleaning_cycle_*.csv
+*.pdf

@@ -1,0 +1,30 @@
+{
+  "app_title": "Building Cleaning Coordinator",
+  "app_subtitle": "Household outreach & volunteer scheduling",
+  "building_name": "the building",
+  "cleaning_time": "8:30am",
+  "cleaning_day": "Saturday",
+  "min_households": 3,
+  "ideal_households": 5,
+  "directory_file": "directory.csv",
+  "salutation_style": "first_name",
+  "group_phrase": "you and your family",
+  "solo_phrase": "you",
+  "message_template": "Hey {salutation}, would {who} be able to come help clean {building_name} {when} at {cleaning_time}?",
+  "flexible_message_template": "Hey {salutation}, is there a {cleaning_day} this month that {who} could come help clean {building_name} at {cleaning_time}?",
+  "priority_flag_label": "active roles",
+  "dashboard_port": 7009,
+  "openmessage_sse_url": "http://127.0.0.1:7008/mcp/sse",
+  "scoring": {
+    "priority_bonus": 10,
+    "multi_person_bonus": 2,
+    "recent_history_penalty": 8,
+    "recent_history_days": 210,
+    "older_history_penalty": 3,
+    "prior_confirmed_penalty": 6,
+    "prior_asked_penalty": 2,
+    "active_ask_penalty": 12,
+    "no_response_penalty": 4,
+    "declined_other_day_penalty": 1
+  }
+}

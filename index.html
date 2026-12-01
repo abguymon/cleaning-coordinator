@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building Cleaning Coordinator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --primary-glow: rgba(139, 92, 246, 0.15);
+            --secondary: #6366f1;
+            --emerald: #10b981;
+            --emerald-bg: rgba(16, 185, 129, 0.1);
+            --amber: #f59e0b;
+            --amber-bg: rgba(245, 158, 11, 0.1);
+            --rose: #f43f5e;
+            --rose-bg: rgba(244, 63, 94, 0.1);
+            --slate: #64748b;
+            --slate-bg: rgba(100, 116, 139, 0.1);
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-display: 'Outfit', sans-serif;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.05) 0%, transparent 40%);
+        }
+
+        header {
+            padding: 1.5rem 2rem;
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-section h1 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #a78bfa, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-section p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .cycle-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cycle-badge::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--emerald);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--emerald);
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            padding: 0.25rem;
+            border-radius: 12px;
+            margin: 1.5rem 2rem 0.5rem 2rem;
+            gap: 0.25rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--font-main);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            flex: 1;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .tab-btn.active {
+            color: var(--text-primary);
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            box-shadow: 0 0 12px rgba(139, 92, 246, 0.1);
+        }
+
+        main {
+            flex: 1;
+            padding: 1rem 2rem 3rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard Saturday Grid */
+        .saturday-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .sat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(8px);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .sat-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(139, 92, 246, 0.3);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2), 0 0 16px var(--primary-glow);
+        }
+
+        .sat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .sat-date {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .sat-progress-wrapper {
+            margin-bottom: 1.25rem;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+        }
+
+        .progress-bar-bg {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            border-radius: 9999px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-bar-fill.complete {
+            background: linear-gradient(90deg, #059669, var(--emerald));
+        }
+
+        .helper-list {
+            margin-bottom: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .helper-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .helper-info h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .helper-info p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 1px;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-confirmed {
+            background-color: var(--emerald-bg);
+            color: var(--emerald);
+        }
+
+        .badge-asked {
+            background-color: var(--amber-bg);
+            color: var(--amber);
+        }
+
+        .badge-declined {
+            background-color: var(--rose-bg);
+            color: var(--rose);
+        }
+
+        .badge-no_response {
+            background-color: var(--slate-bg);
+            color: var(--slate);
+        }
+
+        .badge-priority {
+            background-color: rgba(139, 92, 246, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .action-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.25rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-family: var(--font-main);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-sm {
+            padding: 0.35rem 0.6rem;
+            font-size: 0.75rem;
+            border-radius: 6px;
+        }
+
+        .btn-emerald {
+            background: var(--emerald);
+        }
+        .btn-emerald:hover { background: #059669; }
+
+        .btn-rose {
+            background: var(--rose);
+        }
+        .btn-rose:hover { background: #e11d48; }
+
+        .empty-state {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 1.5rem 0;
+            border: 1px dashed var(--card-border);
+            border-radius: 8px;
+        }
+
+        /* Suggestions Drawer */
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .drawer-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            bottom: 0;
+            width: 450px;
+            background: var(--bg-color);
+            border-left: 1px solid var(--card-border);
+            z-index: 1001;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: -12px 0 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .drawer.open {
+            right: 0;
+        }
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .drawer-header h2 {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        .drawer-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .drawer-close:hover {
+            color: var(--text-primary);
+        }
+
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .candidate-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1rem;
+            transition: var(--transition);
+        }
+
+        .candidate-card:hover {
+            border-color: rgba(139, 92, 246, 0.2);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .candidate-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .candidate-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .candidate-score {
+            font-size: 0.8rem;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--secondary);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .candidate-flags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin: 0.5rem 0;
+        }
+
+        .candidate-details {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        /* Compose Dialog */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal {
+            background: #111827;
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            animation: modalScale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalScale {
+            from { transform: scale(0.9) translateY(10px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .message-preview-box {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--card-border);
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            margin: 0.75rem 0;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 0.5rem;
+        }
+
+        /* Households Tab & Table */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+
+        .directory-table-container {
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--card-bg);
+        }
+
+        .directory-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .directory-table th {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .directory-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .directory-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .directory-table tr:hover {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            z-index: 9999;
+        }
+
+        .toast {
+            background: #1f2937;
+            border: 1px solid var(--emerald);
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: toastSlideIn 0.3s ease-out;
+        }
+
+        @keyframes toastSlideIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast-error {
+            border-color: var(--rose);
+        }
+
+        /* History styling */
+        .history-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .history-item {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-section">
+            <h1 id="app-title">Building Cleaning Coordinator</h1>
+            <p id="app-subtitle">Household outreach &amp; volunteer scheduling</p>
+        </div>
+        <div class="header-actions">
+            <div id="cycle-badge-container"></div>
+            <button class="btn btn-outline" onclick="openNewCycleModal()">New Cycle</button>
+        </div>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('dashboard', this)">Outreach Dashboard</button>
+        <button class="tab-btn" onclick="switchTab('directory', this)">Household Directory</button>
+        <button class="tab-btn" onclick="switchTab('history', this)">Cleaning History</button>
+        <button class="tab-btn" onclick="switchTab('setup', this)">Admin Setup</button>
+    </div>
+
+    <main>
+        <!-- Tab: Dashboard -->
+        <section id="dashboard-tab" class="tab-content active">
+            <div class="saturday-grid" id="saturday-cards">
+                <!-- Loaded dynamically -->
+            </div>
+        </section>
+
+        <!-- Tab: Directory -->
+        <section id="directory-tab" class="tab-content">
+            <div class="filter-bar">
+                <input type="text" class="search-input" id="directory-search" placeholder="Search by name, calling, priority, or 'excluded'..." oninput="filterDirectory()">
+            </div>
+            <div class="directory-table-container">
+                <table class="directory-table">
+                    <thead>
+                        <tr>
+                            <th>Household</th>
+                            <th>Contacts</th>
+                            <th>Priority</th>
+                            <th>Roles</th>
+                            <th>Size</th>
+                            <th>Status / Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="directory-rows">
+                        <!-- Loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Tab: History -->
+        <section id="history-tab" class="tab-content">
+            <div class="history-timeline" id="history-rows">
+                <!-- Loaded dynamically -->
+            </div>
+        </section>
+
+        <!-- Tab: Setup -->
+        <section id="setup-tab" class="tab-content">
+            <div class="sat-card" style="max-width: 540px; margin: 0 auto;">
+                <h3 style="margin-bottom: 1rem; font-family: var(--font-display);">Roster Sync</h3>
+                <p id="setup-sync-desc" style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.5;">
+                    After updating your directory CSV (<code>directory.csv</code> or <code>ward_directory.csv</code>), sync the master contact roster (<code>cleaning_tracker.csv</code>). Existing exclusions, custom salutations, and <code>Prefer_Secondary</code> settings are automatically preserved.
+                </p>
+                <button class="btn btn-emerald" onclick="initializeRoster()">Sync Tracker from Directory CSV</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Suggestions Drawer -->
+    <div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+    <div class="drawer" id="drawer">
+        <div class="drawer-header">
+            <h2 id="drawer-title">Suggestions</h2>
+            <button class="drawer-close" onclick="closeDrawer()">&times;</button>
+        </div>
+        <div class="drawer-body" id="drawer-candidates">
+            <!-- Loaded dynamically -->
+        </div>
+    </div>
+
+    <!-- Compose SMS Modal -->
+    <div class="modal-overlay" id="compose-modal" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 style="font-family: var(--font-display);">Compose Outreach Message</h3>
+                <button class="drawer-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="compose-details">
+                <!-- Loaded dynamically -->
+            </div>
+            <div class="action-row" style="justify-content: flex-end; margin-top: 1.5rem;">
+                <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-emerald" id="confirm-ask-btn">Mark as Asked</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Cycle Modal -->
+    <div class="modal-overlay" id="new-cycle-modal" onclick="closeNewCycleModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 style="font-family: var(--font-display);">Start a New Cycle</h3>
+                <button class="drawer-close" onclick="closeNewCycleModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                    Enter the year and month in <code>YYYY-MM</code> format (e.g. <code>2026-06</code>) to create a new cycle schedule.
+                </p>
+                <input type="text" class="search-input" id="new-cycle-input" placeholder="e.g. 2026-06" style="width: 100%;">
+            </div>
+            <div class="action-row" style="justify-content: flex-end; margin-top: 1.5rem;">
+                <button class="btn btn-outline" onclick="closeNewCycleModal()">Cancel</button>
+                <button class="btn" onclick="submitNewCycle()">Create Cycle</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        let appConfig = {
+            app_title: 'Building Cleaning Coordinator',
+            app_subtitle: 'Household outreach & volunteer scheduling',
+            min_households: 3,
+            ideal_households: 5,
+            directory_file: 'directory.csv'
+        };
+        let currentCycleMonth = '';
+        let directoryData = [];
+        let activeDrawerDate = '';
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function apiErrorMessage(res, fallback) {
+            return (res && (res.detail || res.error)) || fallback;
+        }
+
+        async function loadConfig() {
+            try {
+                const resp = await fetch('/api/config');
+                if (!resp.ok) return;
+                appConfig = { ...appConfig, ...(await resp.json()) };
+                document.title = appConfig.app_title;
+                const titleEl = document.getElementById('app-title');
+                const subEl = document.getElementById('app-subtitle');
+                if (titleEl) titleEl.textContent = appConfig.app_title;
+                if (subEl) subEl.textContent = appConfig.app_subtitle;
+            } catch (_) {
+                // keep default labels
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadConfig();
+            loadDashboard();
+            loadDirectory();
+            loadHistory();
+        });
+
+        // Delegated click handler so household names with apostrophes (e.g. O'Brien) never break JS
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const action = btn.dataset.action;
+            const date = btn.dataset.date || '';
+            const household = btn.dataset.household || '';
+            const status = btn.dataset.status || '';
+
+            if (action === 'update-status') {
+                updateStatus(date, household, status);
+            } else if (action === 'assign-saturday') {
+                assignSaturday(btn.dataset.fromDate || '', household, date);
+            } else if (action === 'record-attendance') {
+                recordAttendance(date, household);
+            } else if (action === 'open-suggestions') {
+                openSuggestions(date);
+            } else if (action === 'compose') {
+                composeOutreach(date, household);
+            } else if (action === 'exclude') {
+                excludeHousehold(household);
+            } else if (action === 'unexclude') {
+                unexcludeHousehold(household);
+            } else if (action === 'toggle-prefer-secondary') {
+                togglePreferSecondary(household, btn.dataset.prefer === 'true');
+            }
+        });
+
+        function switchTab(tabId, clickedBtn) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            if (clickedBtn) clickedBtn.classList.add('active');
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+        }
+
+        function showToast(message, isError = false) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${isError ? 'toast-error' : ''}`;
+            const span = document.createElement('span');
+            span.textContent = message;
+            toast.appendChild(span);
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        async function loadCyclesSelector(activeMonth) {
+            try {
+                const resp = await fetch('/api/cycles');
+                const cycles = await resp.json();
+                const container = document.getElementById('cycle-badge-container');
+                if (!cycles || cycles.length === 0) {
+                    container.innerHTML = '';
+                    return;
+                }
+                const options = cycles
+                    .slice()
+                    .reverse()
+                    .map(c => `<option value="${escapeHtml(c.year_month)}" ${c.year_month === activeMonth ? 'selected' : ''}>Cycle: ${escapeHtml(c.year_month)}</option>`)
+                    .join('');
+                container.innerHTML = `
+                    <select class="cycle-badge" style="background: rgba(17, 24, 39, 0.9); cursor: pointer;" onchange="onCycleChange(this.value)">
+                        ${options}
+                    </select>
+                `;
+            } catch (_) {
+                // fallback badge already shown
+            }
+        }
+
+        function onCycleChange(yearMonth) {
+            currentCycleMonth = yearMonth;
+            loadDashboard(yearMonth);
+        }
+
+        async function loadDashboard(cycleOverride = '') {
+            try {
+                const cycleParam = cycleOverride || currentCycleMonth;
+                const query = cycleParam ? `?cycle=${encodeURIComponent(cycleParam)}` : '';
+                const response = await fetch(`/api/status${query}`);
+                const data = await response.json();
+
+                if (!response.ok || !data || !data.cycle_file) {
+                    document.getElementById('cycle-badge-container').innerHTML = '';
+                    document.getElementById('saturday-cards').innerHTML =
+                        '<div class="empty-state" style="grid-column: 1/-1">No active cycle found. Click "New Cycle" above to create one.</div>';
+                    return;
+                }
+
+                currentCycleMonth = data.cycle_month || data.cycle_file.replace('cleaning_cycle_', '').replace('.csv', '').replace('_', '-');
+                loadCyclesSelector(currentCycleMonth);
+
+                if (!data.overview || data.overview.length === 0) {
+                    document.getElementById('saturday-cards').innerHTML =
+                        '<div class="empty-state" style="grid-column: 1/-1">No Saturdays found for this cycle.</div>';
+                    return;
+                }
+
+                const recordsResponse = await fetch(`/api/records?cycle=${encodeURIComponent(currentCycleMonth)}`);
+                const records = recordsResponse.ok ? await recordsResponse.json() : [];
+
+                let cardsHtml = '';
+
+                // Render flexible monthly asks card (YYYY-MM-TBD) if any exist
+                const flexKey = (data.flexible && data.flexible.saturday) || `${currentCycleMonth}-TBD`;
+                const flexRecords = records.filter(r => r.Saturday === flexKey);
+                if (flexRecords.length > 0) {
+                    const awaitingCount = flexRecords.filter(r => r.Status === 'asked' || r.Status === 'pending').length;
+                    let flexItemsHtml = '';
+                    flexRecords.forEach(rec => {
+                        const notesHtml = rec.Notes
+                            ? `<p style="color: var(--amber); margin-top: 2px;">Note: ${escapeHtml(rec.Notes)}</p>`
+                            : '';
+                        const satButtons = data.overview.map(sat => {
+                            const shortLabel = formatShortDate(sat.saturday);
+                            return `<button class="btn btn-sm btn-emerald" title="Confirm for ${escapeHtml(sat.saturday)}" data-action="assign-saturday" data-from-date="${escapeHtml(flexKey)}" data-date="${escapeHtml(sat.saturday)}" data-household="${escapeHtml(rec.Household)}">${escapeHtml(shortLabel)}</button>`;
+                        }).join('');
+                        flexItemsHtml += `
+                            <div class="helper-item" style="align-items: flex-start; gap: 0.75rem;">
+                                <div class="helper-info">
+                                    <h4>${escapeHtml(rec.Household)}</h4>
+                                    <p>${escapeHtml(rec.Contact_Name)} • ${escapeHtml(rec.Phone)}</p>
+                                    ${notesHtml}
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem;">
+                                    <span class="badge badge-${escapeHtml(rec.Status)}">${escapeHtml(rec.Status.replace('_', ' '))}</span>
+                                    <div class="action-row" style="flex-wrap: wrap; justify-content: flex-end;">
+                                        ${satButtons}
+                                        ${rec.Status !== 'declined' ? `<button class="btn btn-sm btn-rose" title="Declined month" data-action="update-status" data-date="${escapeHtml(flexKey)}" data-household="${escapeHtml(rec.Household)}" data-status="declined">✗</button>` : ''}
+                                        ${rec.Status === 'asked' ? `<button class="btn btn-sm btn-outline" title="No response" data-action="update-status" data-date="${escapeHtml(flexKey)}" data-household="${escapeHtml(rec.Household)}" data-status="no_response">NR</button>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    cardsHtml += `
+                        <div class="sat-card" style="grid-column: 1 / -1; border-color: rgba(139, 92, 246, 0.3);">
+                            <div class="sat-card-header">
+                                <div>
+                                    <h3 class="sat-date">Flexible Monthly Outreach (${escapeHtml(currentCycleMonth)})</h3>
+                                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">Asked which Saturday works — click a date to confirm &amp; assign</p>
+                                </div>
+                                <span class="badge badge-asked">${awaitingCount} awaiting reply</span>
+                            </div>
+                            <div class="helper-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 0.75rem; margin-bottom: 0;">
+                                ${flexItemsHtml}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const minTarget = Number(data.min_households || appConfig.min_households || 3);
+                const idealTarget = Number(data.ideal_households || appConfig.ideal_households || 5);
+
+                data.overview.forEach(sat => {
+                    const satRecords = records.filter(r => r.Saturday === sat.saturday);
+                    const confirmedCount = satRecords.filter(r => r.Status === 'confirmed').length;
+
+                    const progressPercent = Math.min(100, (confirmedCount / minTarget) * 100);
+                    const isComplete = confirmedCount >= minTarget;
+
+                    let helpersHtml = '';
+                    if (satRecords.length === 0) {
+                        helpersHtml = '<div class="empty-state">No asks made yet</div>';
+                    } else {
+                        satRecords.forEach(rec => {
+                            const notesHtml = rec.Notes
+                                ? `<p style="color: var(--amber); margin-top: 2px;">Note: ${escapeHtml(rec.Notes)}</p>`
+                                : '';
+                            helpersHtml += `
+                                <div class="helper-item">
+                                    <div class="helper-info">
+                                        <h4>${escapeHtml(rec.Household)}</h4>
+                                        <p>${escapeHtml(rec.Contact_Name)} • ${escapeHtml(rec.Phone)}</p>
+                                        ${notesHtml}
+                                    </div>
+                                    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem;">
+                                        <span class="badge badge-${escapeHtml(rec.Status)}">${escapeHtml(rec.Status.replace('_', ' '))}</span>
+                                        <div class="action-row">
+                                            ${rec.Status !== 'confirmed' ? `<button class="btn btn-sm btn-emerald" title="Confirm" data-action="update-status" data-date="${escapeHtml(sat.saturday)}" data-household="${escapeHtml(rec.Household)}" data-status="confirmed">✓</button>` : ''}
+                                            ${rec.Status !== 'declined' ? `<button class="btn btn-sm btn-rose" title="Declined" data-action="update-status" data-date="${escapeHtml(sat.saturday)}" data-household="${escapeHtml(rec.Household)}" data-status="declined">✗</button>` : ''}
+                                            ${rec.Status === 'asked' ? `<button class="btn btn-sm btn-outline" title="No response" data-action="update-status" data-date="${escapeHtml(sat.saturday)}" data-household="${escapeHtml(rec.Household)}" data-status="no_response">NR</button>` : ''}
+                                            ${rec.Status === 'confirmed' ? `<button class="btn btn-sm btn-outline" style="border-color: var(--emerald)" data-action="record-attendance" data-date="${escapeHtml(sat.saturday)}" data-household="${escapeHtml(rec.Household)}">Helped</button>` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    cardsHtml += `
+                        <div class="sat-card">
+                            <div class="sat-card-header">
+                                <h3 class="sat-date">${escapeHtml(formatDate(sat.saturday))}</h3>
+                            </div>
+                            <div class="sat-progress-wrapper">
+                                <div class="progress-text">
+                                    <span>Outreach Status</span>
+                                    <span>${confirmedCount} of ${minTarget}-${idealTarget} confirmed</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill ${isComplete ? 'complete' : ''}" style="width: ${progressPercent}%"></div>
+                                </div>
+                            </div>
+                            <div class="helper-list">
+                                ${helpersHtml}
+                            </div>
+                            <button class="btn btn-outline" data-action="open-suggestions" data-date="${escapeHtml(sat.saturday)}">Suggest &amp; Ask Families</button>
+                        </div>
+                    `;
+                });
+
+                document.getElementById('saturday-cards').innerHTML = cardsHtml;
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to load dashboard', true);
+            }
+        }
+
+        async function assignSaturday(fromDate, household, toSaturday) {
+            try {
+                const response = await fetch('/api/assign', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ from_date: fromDate, household, to_saturday: toSaturday, status: 'confirmed' })
+                });
+                const res = await response.json();
+                if (response.ok && res.success) {
+                    showToast(`Confirmed ${household} for ${formatShortDate(toSaturday)}`);
+                    loadDashboard();
+                } else {
+                    showToast(apiErrorMessage(res, 'Failed to assign Saturday'), true);
+                }
+            } catch (err) {
+                showToast('API communication failed', true);
+            }
+        }
+
+        function formatShortDate(dateStr) {
+            const parts = dateStr.split('-');
+            const date = new Date(parts[0], parts[1] - 1, parts[2]);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        async function updateStatus(date, household, status) {
+            try {
+                const response = await fetch('/api/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date, household, status })
+                });
+                const res = await response.json();
+                if (response.ok && res.success) {
+                    showToast(`Updated ${household} to ${status}`);
+                    loadDashboard();
+                } else {
+                    showToast(apiErrorMessage(res, 'Failed to update status'), true);
+                }
+            } catch (err) {
+                showToast('API communication failed', true);
+            }
+        }
+
+        async function recordAttendance(date, household) {
+            try {
+                const response = await fetch('/api/record', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date, household })
+                });
+                const res = await response.json();
+                if (response.ok && res.success) {
+                    showToast(res.already_logged ? `${household} already recorded in history` : `Recorded ${household} in cleaning history`);
+                    loadDashboard();
+                    loadHistory();
+                } else {
+                    showToast(apiErrorMessage(res, 'Failed to record attendance'), true);
+                }
+            } catch (err) {
+                showToast('API communication failed', true);
+            }
+        }
+
+        async function openSuggestions(date) {
+            activeDrawerDate = date;
+            const drawer = document.getElementById('drawer');
+            const overlay = document.getElementById('drawer-overlay');
+            document.getElementById('drawer-title').innerText = `Suggestions for ${formatDate(date)}`;
+
+            document.getElementById('drawer-candidates').innerHTML =
+                '<div style="color: var(--text-secondary); text-align: center; margin-top: 2rem;">Generating ranked suggestions...</div>';
+
+            drawer.classList.add('open');
+            overlay.classList.add('open');
+
+            try {
+                const response = await fetch(`/api/suggest?date=${encodeURIComponent(date)}`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    document.getElementById('drawer-candidates').innerHTML =
+                        `<div style="color: var(--rose); text-align: center; margin-top: 2rem;">${escapeHtml(apiErrorMessage(data, 'Error loading suggestions'))}</div>`;
+                    return;
+                }
+
+                if (!data || !data.suggestions || data.suggestions.length === 0) {
+                    document.getElementById('drawer-candidates').innerHTML = '<div class="empty-state">No candidates available.</div>';
+                    return;
+                }
+
+                let candidatesHtml = '';
+                data.suggestions.slice(0, 15).forEach((cand, idx) => {
+                    const flagsHtml = cand.flags.map(f => `<span class="badge badge-priority">${escapeHtml(f)}</span>`).join(' ');
+                    candidatesHtml += `
+                        <div class="candidate-card">
+                            <div class="candidate-header">
+                                <span class="candidate-name">${idx + 1}. ${escapeHtml(cand.household)}</span>
+                                <span class="candidate-score">Score: ${cand.score}</span>
+                            </div>
+                            <div class="candidate-details">
+                                Contact: ${escapeHtml(cand.contact)} • ${escapeHtml(cand.phone)} • Size: ${cand.household_size}
+                            </div>
+                            <div class="candidate-flags">
+                                ${flagsHtml}
+                            </div>
+                            <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem;">
+                                <button class="btn btn-sm" data-action="compose" data-date="${escapeHtml(date)}" data-household="${escapeHtml(cand.household)}">Compose Text</button>
+                                <button class="btn btn-sm btn-outline" data-action="exclude" data-household="${escapeHtml(cand.household)}">Exclude</button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                document.getElementById('drawer-candidates').innerHTML = candidatesHtml;
+            } catch (err) {
+                document.getElementById('drawer-candidates').innerHTML =
+                    '<div style="color: var(--rose); text-align: center; margin-top: 2rem;">Error loading suggestions.</div>';
+            }
+        }
+
+        function closeDrawer() {
+            document.getElementById('drawer').classList.remove('open');
+            document.getElementById('drawer-overlay').classList.remove('open');
+            activeDrawerDate = '';
+        }
+
+        async function composeOutreach(date, household) {
+            try {
+                const response = await fetch(`/api/compose?date=${encodeURIComponent(date)}&household=${encodeURIComponent(household)}`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showToast(apiErrorMessage(data, 'Failed to compose message'), true);
+                    return;
+                }
+
+                const modal = document.getElementById('compose-modal');
+                const details = document.getElementById('compose-details');
+
+                details.innerHTML = `
+                    <div class="info-label">Recipient</div>
+                    <div style="font-weight: 600; margin-bottom: 0.75rem;">${escapeHtml(data.contact)} (${escapeHtml(data.phone)})</div>
+
+                    <div class="info-label">Normalized phone (for MCP gateway)</div>
+                    <div style="font-family: monospace; font-size: 0.9rem; margin-bottom: 0.75rem;">${escapeHtml(data.mcp_phone)}</div>
+
+                    <div class="info-label">Message Text</div>
+                    <div class="message-preview-box" id="message-text-content">${escapeHtml(data.message)}</div>
+
+                    <button class="btn btn-sm btn-outline" onclick="copyMessageText()" style="width: 100%; justify-content: center; margin-top: 0.5rem;">Copy to Clipboard</button>
+                `;
+
+                const confirmBtn = document.getElementById('confirm-ask-btn');
+                confirmBtn.onclick = async () => {
+                    const askResponse = await fetch('/api/ask', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ date, household })
+                    });
+                    const askRes = await askResponse.json();
+                    if (askResponse.ok && askRes.success) {
+                        showToast(`Recorded ask for ${household}`);
+                        closeModal();
+                        closeDrawer();
+                        loadDashboard();
+                    } else {
+                        showToast(apiErrorMessage(askRes, 'Failed to record ask'), true);
+                    }
+                };
+
+                modal.style.display = 'flex';
+            } catch (err) {
+                showToast('Failed to compose message', true);
+            }
+        }
+
+        function copyMessageText() {
+            const text = document.getElementById('message-text-content').innerText;
+            navigator.clipboard.writeText(text);
+            showToast('Message copied to clipboard');
+        }
+
+        function closeModal() {
+            document.getElementById('compose-modal').style.display = 'none';
+        }
+
+        async function excludeHousehold(household) {
+            const reason = prompt(`Excluding ${household}. Enter reason:`);
+            if (reason === null) return;
+
+            try {
+                const response = await fetch('/api/exclude', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ household, reason })
+                });
+                const res = await response.json();
+                if (response.ok && res.success) {
+                    showToast(`Excluded ${household}`);
+                    loadDirectory();
+                    if (activeDrawerDate) openSuggestions(activeDrawerDate);
+                } else {
+                    showToast(apiErrorMessage(res, 'Failed to exclude household'), true);
+                }
+            } catch (err) {
+                showToast('API communication failed', true);
+            }
+        }
+
+        async function unexcludeHousehold(household) {
+            try {
+                const response = await fetch('/api/unexclude', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ household })
+                });
+                const res = await response.json();
+                if (response.ok && res.success) {
+                    showToast(`Re-enabled ${household}`);
+                    loadDirectory();
+                } else {
+                    showToast(apiErrorMessage(res, 'Failed to re-enable household'), true);
+                }
+            } catch (err) {
+                showToast('API communication failed', true);
+            }
+        }
+
+        async function togglePreferSecondary(household, prefer) {
+            try {
+                const response = await fetch('/api/prefer-secondary', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ household, prefer })
+                });
+                const res = await response.json();
+                if (response.ok && res.success) {
+                    showToast(`Updated contact preference for ${household}`);
+                    loadDirectory();
+                } else {
+                    showToast(apiErrorMessage(res, 'Failed to update contact preference'), true);
+                }
+            } catch (err) {
+                showToast('API communication failed', true);
+            }
+        }
+
+        async function loadDirectory() {
+            try {
+                const response = await fetch('/api/households');
+                if (!response.ok) {
+                    const err = await response.json();
+                    showToast(apiErrorMessage(err, 'Failed to load directory'), true);
+                    return;
+                }
+                directoryData = await response.json();
+                filterDirectory();
+            } catch (err) {
+                showToast('Failed to load directory data', true);
+            }
+        }
+
+        function renderDirectoryTable(data) {
+            let html = '';
+            if (data.length === 0) {
+                html = '<tr><td colspan="6" class="empty-state" style="text-align: center">No households found</td></tr>';
+            } else {
+                data.forEach(hh => {
+                    const isExcluded = hh.Exclude === 'yes';
+                    const preferSec = hh.Prefer_Secondary === 'yes';
+                    const allCallings = [hh.Primary_Callings, hh.Secondary_Callings].filter(Boolean).join('; ');
+                    const secondaryLine = hh.Secondary_Contact
+                        ? `<div style="margin-top: 4px; color: var(--text-secondary); font-size: 0.8rem;">${preferSec ? '★ ' : ''}${escapeHtml(hh.Secondary_Contact)} ${escapeHtml(hh.Secondary_Phone || '(no phone)')}</div>`
+                        : '';
+                    const preferBtn = hh.Secondary_Phone
+                        ? `<button class="btn btn-sm btn-outline" data-action="toggle-prefer-secondary" data-household="${escapeHtml(hh.Household)}" data-prefer="${preferSec ? 'false' : 'true'}">${preferSec ? 'Use Primary' : 'Use Secondary'}</button>`
+                        : '';
+
+                    html += `
+                        <tr style="${isExcluded ? 'opacity: 0.55;' : ''}">
+                            <td style="font-weight: 600; ${isExcluded ? 'text-decoration: line-through;' : ''}">${escapeHtml(hh.Household)}</td>
+                            <td>
+                                <div>${!preferSec ? '★ ' : ''}${escapeHtml(hh.Primary_Contact)} <span style="color: var(--text-secondary); font-size: 0.8rem;">${escapeHtml(hh.Primary_Phone || '(no phone)')}</span></div>
+                                ${secondaryLine}
+                            </td>
+                            <td><span class="badge ${hh.Priority === 'high' ? 'badge-confirmed' : 'badge-no_response'}">${escapeHtml(hh.Priority)}</span></td>
+                            <td style="font-size: 0.8rem; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(allCallings)}">${escapeHtml(allCallings || '-')}</td>
+                            <td>${escapeHtml(hh.Household_Size)}</td>
+                            <td>
+                                <div class="action-row" style="flex-wrap: wrap;">
+                                    ${preferBtn}
+                                    ${isExcluded
+                                        ? `<span style="font-size: 0.78rem; color: var(--rose);">Excluded: ${escapeHtml(hh.Exclude_Reason || 'No reason')}</span>
+                                           <button class="btn btn-sm btn-outline" data-action="unexclude" data-household="${escapeHtml(hh.Household)}">Re-enable</button>`
+                                        : `<button class="btn btn-sm btn-outline btn-rose" data-action="exclude" data-household="${escapeHtml(hh.Household)}">Exclude</button>`
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            document.getElementById('directory-rows').innerHTML = html;
+        }
+
+        function filterDirectory() {
+            const query = document.getElementById('directory-search').value.toLowerCase().trim();
+            if (!query) {
+                renderDirectoryTable(directoryData);
+                return;
+            }
+            const filtered = directoryData.filter(hh => {
+                if (query === 'excluded') return hh.Exclude === 'yes';
+                return hh.Household.toLowerCase().includes(query) ||
+                       (hh.Primary_Contact || '').toLowerCase().includes(query) ||
+                       (hh.Secondary_Contact || '').toLowerCase().includes(query) ||
+                       (hh.Primary_Callings || '').toLowerCase().includes(query) ||
+                       (hh.Secondary_Callings || '').toLowerCase().includes(query) ||
+                       (hh.Priority || '').toLowerCase().includes(query);
+            });
+            renderDirectoryTable(filtered);
+        }
+
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/history');
+                const data = await response.json();
+
+                let html = '';
+                if (!data || data.length === 0) {
+                    html = '<div class="empty-state">No cleaning history recorded yet.</div>';
+                } else {
+                    data.sort((a, b) => b.Date.localeCompare(a.Date));
+                    data.forEach(item => {
+                        html += `
+                            <div class="history-item">
+                                <div>
+                                    <h4 style="font-weight: 600;">${escapeHtml(item.Household)}</h4>
+                                    <p style="color: var(--text-secondary); font-size: 0.8rem; margin-top: 2px;">Assigned Cycle: ${escapeHtml(item.Cycle)}</p>
+                                </div>
+                                <div style="font-family: var(--font-display); font-weight: 500;">
+                                    ${escapeHtml(formatDate(item.Date))}
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                document.getElementById('history-rows').innerHTML = html;
+            } catch (err) {
+                showToast('Failed to load history data', true);
+            }
+        }
+
+        async function initializeRoster() {
+            if (!confirm('Sync cleaning_tracker.csv from ward_directory.csv? Existing exclusions and secondary contact preferences will be preserved.')) return;
+            try {
+                const response = await fetch('/api/init', { method: 'POST' });
+                const res = await response.json();
+                if (response.ok && res.success) {
+                    const s = res.summary || {};
+                    showToast(`Synced ${s.total || ''} households (${(s.preserved_exclusions || []).length} exclusions preserved)`);
+                    loadDirectory();
+                } else {
+                    showToast(apiErrorMessage(res, 'Failed to sync roster'), true);
+                }
+            } catch (err) {
+                showToast('API communication failed', true);
+            }
+        }
+
+        function openNewCycleModal() {
+            const now = new Date();
+            const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const input = document.getElementById('new-cycle-input');
+            if (!input.value) input.value = ym;
+            document.getElementById('new-cycle-modal').style.display = 'flex';
+        }
+
+        function closeNewCycleModal() {
+            document.getElementById('new-cycle-modal').style.display = 'none';
+        }
+
+        async function submitNewCycle() {
+            const input = document.getElementById('new-cycle-input').value.trim();
+            if (!/^\d{4}-\d{2}$/.test(input)) {
+                alert('Please enter a valid format YYYY-MM (e.g. 2026-12)');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/new-cycle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ year_month: input })
+                });
+                const res = await response.json();
+                if (response.ok && res.success) {
+                    showToast(`Created new cycle tracking file for ${input}`);
+                    currentCycleMonth = input;
+                    closeNewCycleModal();
+                    loadDashboard(input);
+                } else {
+                    showToast(apiErrorMessage(res, 'Failed to create new cycle'), true);
+                }
+            } catch (err) {
+                showToast('API communication failed', true);
+            }
+        }
+
+        function formatDate(dateStr) {
+            const parts = dateStr.split('-');
+            const date = new Date(parts[0], parts[1] - 1, parts[2]);
+            return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        }
+    </script>
+</body>
+</html>

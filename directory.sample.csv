@@ -1,0 +1,6 @@
+Household,Household Last Name,Name,Role,Address,Phone,Email,Roles
+"Smith, John & Jane",Smith,John,Adult,123 Main St,(555) 010-4567,john.smith@example.com,Facilities Lead
+"Smith, John & Jane",Smith,Jane,Spouse,123 Main St,(555) 010-4568,jane.smith@example.com,Volunteer Coordinator
+"Smith, John & Jane",Smith,Sam,Child,123 Main St,,,Youth Committee
+"Doe, Alex",Doe,Alex,Adult,456 Oak Ave,(555) 010-6543,alex.doe@example.com,
+"Brown, Mary",Brown,Mary,Adult,789 Pine Rd,(555) 010-8135,mary.brown@example.com,Event Host

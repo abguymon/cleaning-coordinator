@@ -1,0 +1,16 @@
+[project]
+name = "cleaning-coordinator"
+version = "0.2.0"
+description = "Configurable CLI, web dashboard, and MCP server for coordinating volunteer building cleaning schedules."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.136.3",
+    "mcp>=1.27.2",
+    "uvicorn>=0.49.0",
+]
+
+[project.scripts]
+cleaning-coordinator = "cleaning:main"
+cleaning-dashboard = "server:main"
