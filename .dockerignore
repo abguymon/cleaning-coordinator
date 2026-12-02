@@ -1,0 +1,10 @@
+.git
+.gitignore
+.venv
+__pycache__
+*.pyc
+*.csv
+!directory.sample.csv
+config.json
+.ruff_cache
+.pytest_cache
